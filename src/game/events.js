@@ -1,0 +1,6 @@
+export const EVT = {
+  PHASE: 'phase',               // host -> all: move to a new phase
+  ROUND: 'round',               // host -> all: this round's role data
+  ACCEPT: 'rules:accept',       // player -> host: "I accept"
+  RULES_UPDATE: 'rules:update', // host -> all: who has accepted so far
+}

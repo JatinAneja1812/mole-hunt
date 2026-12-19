@@ -1,0 +1,52 @@
+body {
+    margin: 0;
+    background: #1b1038;
+    color: #fff;
+    font-family: system-ui, sans-serif;
+}
+
+#app {
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 24px;
+    text-align: center;
+}
+
+/* Full-height screens (rules pager) drop the page padding */
+#app:has(.pager) {
+    max-width: 480px;
+    padding: 0;
+}
+
+h1 {
+    color: #ffd23f;
+}
+
+input,
+button {
+    width: 100%;
+    padding: 12px;
+    margin: 6px 0;
+    font-size: 16px;
+    border-radius: 10px;
+    border: 0;
+    box-sizing: border-box;
+}
+
+button {
+    background: #7b3fe4;
+    color: #fff;
+    font-weight: bold;
+}
+
+button:disabled {
+    opacity: 0.4;
+}
+
+label {
+    display: block;
+    text-align: left;
+    font-weight: bold;
+    color: #d9c8ff;
+    margin-top: 8px;
+}

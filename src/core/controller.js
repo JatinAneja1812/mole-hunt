@@ -1,0 +1,63 @@
+import { setState, getState } from './store.js'
+import { createSession, makeCode, selfId } from '../network/session.js'
+import { createHost } from '../game/host.js'
+import { applyGameEvent } from '../game/client.js'
+import { EVT } from '../game/events.js'
+
+let session = null
+let host = null
+
+export function createRoom(name) {
+  connect(makeCode(), name, true)
+}
+
+export function joinRoom(name, code) {
+  connect(code, name, false)
+}
+
+export function leaveRoom() {
+  session?.leave()
+  session = null
+  host = null
+  setState({ phase: 'home', players: [], accepted: [], error: '' })
+}
+
+export function startGame() {
+  host?.startRules()
+}
+
+export function acceptRules() {
+  if (host) return host.accept(selfId)
+  session?.sendToHost({ type: EVT.ACCEPT })
+}
+
+export function goRulesPage(n) {
+  setState({ rulesPage: n })
+}
+
+function connect(code, name, isHost) {
+  setState({ phase: 'connecting', code, name, isHost, selfId, error: '', accepted: [], rulesPage: 0 })
+  
+  host = isHost
+    ? createHost({ getState, setState, broadcast: (d) => session.broadcast(d) })
+    : null
+
+  session = createSession({
+    code,
+    name,
+    isHost,
+    onLobby: (players) => {
+      const { phase } = getState()
+      const next = phase === 'connecting' || phase === 'lobby' ? 'lobby' : phase
+      setState({ phase: next, players: [...players] })
+      host?.onPlayersChanged()
+    },
+    onGame: (msg, fromId) => (host ? host.handle(msg, fromId) : applyGameEvent(msg, { setState })),
+    onError: (message) => {
+      session?.leave()
+      session = null
+      host = null
+      setState({ phase: 'home', players: [], accepted: [], error: message })
+    },
+  })
+}
