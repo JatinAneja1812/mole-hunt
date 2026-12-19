@@ -1,60 +1,84 @@
 import './style.css'
-import heroImg from './assets/hero.png'
-import javascriptLogo from './assets/javascript.svg'
-import viteLogo from './assets/vite.svg'
-import { setupCounter } from './counter.js'
+import { createNet, makeCode, selfId, MAX_PLAYERS } from './network.js'
 
-document.querySelector('#app').innerHTML = `
-<section id="center">
-  <div class="hero">
-    <img src="${heroImg}" class="base" width="170" height="179">
-    <img src="${javascriptLogo}" class="framework" alt="JavaScript logo"/>
-    <img src="${viteLogo}" class="vite" alt="Vite logo" />
-  </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/main.js</code> and save to test <code>HMR</code></p>
-  </div>
-  <button id="counter" type="button" class="counter"></button>
-</section>
+const app = document.getElementById('app')
+let net = null
 
-<div class="ticks"></div>
+const urlCode = (new URLSearchParams(location.search).get('room') || '')
+  .toUpperCase()
+  .replace(/[^A-Z]/g, '')
+  .slice(0, 4)
 
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#documentation-icon"></use></svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank">
-          <img class="logo" src="${viteLogo}" alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank">
-          <img class="button-icon" src="${javascriptLogo}" alt="">
-          Learn more
-        </a>
-      </li>
-    </ul>
-  </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#social-icon"></use></svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li><a href="https://github.com/vitejs/vite" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#github-icon"></use></svg>GitHub</a></li>
-      <li><a href="https://chat.vite.dev/" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#discord-icon"></use></svg>Discord</a></li>
-      <li><a href="https://x.com/vite_js" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#x-icon"></use></svg>X.com</a></li>
-      <li><a href="https://bsky.app/profile/vite.dev" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#bluesky-icon"></use></svg>Bluesky</a></li>
-    </ul>
-  </div>
-</section>
+const esc = (s) =>
+  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 
-<div class="ticks"></div>
-<section id="spacer"></section>
-`
+function home(error = '') {
+  app.innerHTML = `
+    <h1>MOLE HUNT</h1>
+    <p class="err" id="err">${esc(error)}</p>
+    <label>Your name (everyone needs one)</label>
+    <input id="name" placeholder="e.g. Amy" maxlength="14" />
+    <div class="card">
+      <label>Host a game</label>
+      <button id="create">Create room</button>
+    </div>
+    <p class="or">- or -</p>
+    <div class="card">
+      <label>Join a friend's game</label>
+      <input id="code" placeholder="4-letter room code" maxlength="4" value="${urlCode}" />
+      <button id="join">Join room</button>
+    </div>`
 
-setupCounter(document.querySelector('#counter'))
+  const err = (m) => (document.getElementById('err').textContent = m)
+  const getName = () => document.getElementById('name').value.trim()
+
+  document.getElementById('create').onclick = () => {
+    const name = getName()
+    if (!name) return err('Please enter your name first.')
+    start(makeCode(), name, true)
+  }
+
+  document.getElementById('join').onclick = () => {
+    const name = getName()
+    const code = document.getElementById('code').value.trim().toUpperCase()
+    if (!name) return err('Please enter your name first.')
+    if (code.length !== 4) return err('Enter the 4-letter room code from the host.')
+    start(code, name, false)
+  }
+}
+
+function start(code, name, isHost) {
+  app.innerHTML = `<h1>Room ${code}</h1><p>${
+    isHost ? 'Creating room...' : 'Looking for the host... (up to 25 seconds)'
+  }</p>`
+  net = createNet({
+    code,
+    name,
+    isHost,
+    onLobby: (players) => lobby(code, players),
+    onMessage: (msg) => console.log('msg', msg),
+    onError: (e) => {
+      net?.leave()
+      net = null
+      home(e)
+    },
+  })
+}
+
+function lobby(code, players) {
+  const link = `${location.origin}${location.pathname}?room=${code}`
+  app.innerHTML = `
+    <h1>Room ${code}</h1>
+    <p>Share this link:<br/><small>${esc(link)}</small></p>
+    <ul>${players
+      .map((p) => `<li><b>${p.seat}</b> ${esc(p.name)}${p.id === selfId ? ' (you)' : ''}</li>`)
+      .join('')}</ul>
+    <p>${players.length}/${MAX_PLAYERS} players</p>
+    ${
+      net?.isHost
+        ? `<button id="go" ${players.length < 4 ? 'disabled' : ''}>Start game (min 4)</button>`
+        : '<p>Waiting for host...</p>'
+    }`
+}
+
+home()
