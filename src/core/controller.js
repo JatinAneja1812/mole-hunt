@@ -23,7 +23,18 @@ const freshGame = () => ({
   ready: [],   // ids who tapped "Ready to vote"
   caught: false,
   result: null,   // end-of-round summary
+  phaseEndsAt: 0,
 })
+
+function resetToHome(error = '') {
+  session?.leave()
+  session = null
+  host = null
+  setState({
+    phase: 'home', code: '', players: [], isHost: false,
+    accepted: [], rulesPage: 0, error, ...freshGame(),
+  })
+}
 
 export function createRoom(name) {
   connect(makeCode(), name, true)
@@ -34,10 +45,12 @@ export function joinRoom(name, code) {
 }
 
 export function leaveRoom() {
-  session?.leave()
-  session = null
-  host = null
-  setState({ phase: 'home', players: [], accepted: [], error: '', ...freshGame() })
+  if (host) {
+    host.closeRoom()                       // tells everyone the room is closed
+    setTimeout(() => resetToHome(), 300)   // let the message go out first
+  } else {
+    resetToHome()
+  }
 }
 
 export function startGame() {
@@ -68,6 +81,15 @@ export function sendReady() {
   session?.sendToHost({ type: EVT.READY })
 }
 
+export function sendGuess(word) {
+  if (host) return host.submitGuess(selfId, word)
+  session?.sendToHost({ type: EVT.GUESS, word })
+}
+
+export function backToLobby() {
+  setState({ phase: 'lobby', accepted: [], ...freshGame() })
+}
+
 function connect(code, name, isHost) {
   setState({
     phase: 'connecting',
@@ -96,12 +118,12 @@ function connect(code, name, isHost) {
       host?.onPlayersChanged()
     },
     onGame: (msg, fromId) =>
-      host ? host.handle(msg, fromId) : applyGameEvent(msg, { setState }),
-    onError: (message) => {
-      session?.leave()
-      session = null
-      host = null
-      setState({ phase: 'home', players: [], accepted: [], error: message, ...freshGame() })
-    },
+      host
+        ? host.handle(msg, fromId)
+        : applyGameEvent(msg, {
+            setState,
+            onClosed: () => resetToHome('The host closed the room.'),
+          }),
+    onError: (message) => resetToHome(message),
   })
 }

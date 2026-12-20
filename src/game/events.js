@@ -8,4 +8,5 @@ export const EVT = {
   GUESS: 'guess',               // Mole -> host: "the word is..."
   ACCEPT: 'rules:accept',       // player -> host: "I accept"
   RULES_UPDATE: 'rules:update', // host -> all: who has accepted so far
+  CLOSED: 'closed',
 }

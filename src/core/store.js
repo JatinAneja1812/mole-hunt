@@ -32,6 +32,7 @@ const state = {
   ready: [],   // ids who tapped "Ready to vote"
   caught: false,
   result: null,   // end-of-round summary
+  phaseEndsAt: 0,
 }
 
 export const getState = () => state

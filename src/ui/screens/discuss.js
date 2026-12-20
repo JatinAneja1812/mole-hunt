@@ -1,16 +1,14 @@
 import { $, esc } from '../dom.js'
 import { DISCUSS_SECONDS } from '../../config.js'
 import { topBar, bindPeek } from '../common/parts.js'
+import { timing } from '../common/timing.js'
 
-const TOTAL = DISCUSS_SECONDS * 1000
-let clock = { round: -1, start: 0 }
 let tick = null
 
 export const view = (s) => {
-  if (clock.round !== s.roundNumber) clock = { round: s.roundNumber, start: Date.now() }
-  const elapsed = Math.min(Date.now() - clock.start, TOTAL)
-  const left = Math.max(0, Math.ceil((TOTAL - elapsed) / 1000))
-  const style = `--t:${DISCUSS_SECONDS}s;--d:-${elapsed}ms`
+  const tm = timing(s, DISCUSS_SECONDS)
+  const left = Math.ceil(tm.left / 1000)
+  const style = tm.vars
 
   const ready = s.ready || []
   const me = ready.includes(s.selfId)
@@ -51,14 +49,13 @@ export const view = (s) => {
     </section>`
 }
 
-export function bind(actions) {
+export function bind(actions, s) {
   bindPeek()
   clearInterval(tick)
-  const num = $('talk-num')
   tick = setInterval(() => {
     const el = $('talk-num')
     if (!el) return clearInterval(tick)
-    el.textContent = Math.max(0, Math.ceil((TOTAL - (Date.now() - clock.start)) / 1000))
+    el.textContent = Math.max(0, Math.ceil((s.phaseEndsAt - Date.now()) / 1000))
   }, 250)
 
   const btn = $('ready-btn')

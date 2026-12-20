@@ -1,6 +1,7 @@
 import { $, esc } from '../dom.js'
 import { CLUE_SECONDS } from '../../config.js'
 import { sameWord, isRepeat } from '../../game/rules.js'
+import { timing } from '../common/timing.js'
 
 const hue = (i) => (i * 62 + 255) % 360
 
@@ -31,7 +32,7 @@ export const view = (s) => {
   const currentId = s.turnOrder[s.turnIndex]
   const current = players.find((p) => p.id === currentId)
   const mine = currentId === s.selfId
-  const timer = `<div class="turn-timer"><span style="--t:${CLUE_SECONDS}s"></span></div>`
+  const timer = `<div class="turn-timer"><span style="${timing(s, CLUE_SECONDS).vars}"></span></div>`
 
   const dock = mine
     ? `<p class="dock-title">🎤 Your turn — say it out loud, then type it</p>

@@ -236,6 +236,10 @@
     animation-delay: 0.45s;
 }
 
+.turn-timer span {
+    animation-delay: var(--d, 0s);
+}
+
 @keyframes bar {
     from {
         transform: scaleY(0.25);
@@ -473,4 +477,5 @@
         width: 220px;
         height: 56px;
     }
+    
 }

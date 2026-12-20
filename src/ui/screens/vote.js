@@ -1,6 +1,7 @@
 import { $, esc } from '../dom.js'
 import { VOTE_SECONDS } from '../../config.js'
 import { topBar, bindPeek } from '../common/parts.js'
+import { timing } from '../common/timing.js'
 
 let picked = { round: 0, id: null }
 const hue = (i) => (i * 62 + 255) % 360
@@ -33,7 +34,7 @@ export const view = (s) => {
       <ul class="rows vote-list">${others.map((x) => card(x.p, x.i, s, locked)).join('')}</ul>
       <footer class="dock">
         <p class="dock-title">🕵️ Who is the Mole?</p>
-        <div class="turn-timer"><span style="--t:${VOTE_SECONDS}s"></span></div>
+        <div class="turn-timer"><span style="${timing(s, VOTE_SECONDS).vars}"></span></div>
         <p class="vote-status ${locked ? 'locked' : ''}">${status}</p>
       </footer>
     </section>`

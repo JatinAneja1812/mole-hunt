@@ -1,5 +1,6 @@
 import { esc } from '../dom.js'
-import { REVEAL_SECONDS } from '../../config.js'
+import { REVEAL_SECONDS, TOTAL_ROUNDS } from '../../config.js'
+import { timing } from '../common/timing.js'
 
 const BUBBLES = [
   { x: 8, s: 38, d: 0, t: 9 },
@@ -19,15 +20,16 @@ const floaters = () =>
 export const view = (s) => {
   const r = s.round
   const isMole = r.moleId === s.selfId
+  const tm = timing(s, REVEAL_SECONDS)
 
   const front = isMole
-    ? `<p class="r-eyebrow">Round ${r.round} of 3</p>
+    ? `<p class="r-eyebrow">Round ${r.round} of ${TOTAL_ROUNDS}</p>
        <div class="r-emoji">🕵️</div>
        <h1 class="r-role">YOU ARE THE MOLE</h1>
        <p class="r-label">Category</p>
        <h2 class="r-category">${esc(r.category)}</h2>
        <p class="r-hint">You don't know the word. Blend in!</p>`
-    : `<p class="r-eyebrow">Round ${r.round} of 3</p>
+    : `<p class="r-eyebrow">Round ${r.round} of ${TOTAL_ROUNDS}</p>
        <div class="r-emoji">🔍</div>
        <h1 class="r-role">YOU ARE CREW</h1>
        <p class="r-label">Category</p>
@@ -44,6 +46,6 @@ export const view = (s) => {
           <div class="face front">${front}</div>
         </div>
       </div>
-      <div class="reveal-timer"><span></span></div>
+      <div class="reveal-timer"><span style="animation-duration:${REVEAL_SECONDS}s;animation-delay:-${tm.elapsed}ms"></span></div>
     </section>`
 }

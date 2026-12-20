@@ -1,9 +1,9 @@
 export const scoreBadgeView = (s) => {
-  const me = s.scores[s.selfId] || { moleScore: 0, crewScore: 0 }
+  const me = (s.scores && s.scores[s.selfId]) || {}
   return `
     <div class="score-badge">
-      <span>Mole ${me.moleScore}</span>
+      <span>Mole ${me.mole || 0}</span>
       <span class="sep">·</span>
-      <span>Crew ${me.crewScore}</span>
+      <span>Crew ${me.crew || 0}</span>
     </div>`
 }
