@@ -12,7 +12,7 @@ const slot = (s, id, lap) => {
   return `<span class="${cls}"><small>Lap ${lap}</small><b>${text}</b></span>`
 }
 
-const row = (p, i, s) => {
+export const row = (p, i, s) => {
   const now = s.turnOrder[s.turnIndex] === p.id
   const bars = now ? '<span class="bars"><i></i><i></i><i></i><i></i></span>' : ''
   return `

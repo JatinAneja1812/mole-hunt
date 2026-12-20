@@ -17,6 +17,12 @@ const freshGame = () => ({
   turnIndex: 0,
   clues: [],
   scores: {},
+  voted: [],   // ids who have voted (no targets)
+  votes: {},   // voterId -> targetId, filled at drum roll
+  tally: {},   // targetId -> vote count
+  ready: [],   // ids who tapped "Ready to vote"
+  caught: false,
+  result: null,   // end-of-round summary
 })
 
 export function createRoom(name) {
@@ -50,6 +56,16 @@ export function sendClue(word) {
 
 export function goRulesPage(n) {
   setState({ rulesPage: n })
+}
+
+export function sendVote(target) {
+  if (host) return host.submitVote(selfId, target)
+  session?.sendToHost({ type: EVT.VOTE, target })
+}
+
+export function sendReady() {
+  if (host) return host.submitReady(selfId)
+  session?.sendToHost({ type: EVT.READY })
 }
 
 function connect(code, name, isHost) {

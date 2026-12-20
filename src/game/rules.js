@@ -33,3 +33,15 @@ export const sameWord = (a, b) => {
 // true if the word was already used as a real clue this round
 export const isRepeat = (word, clues) =>
   clues.some((c) => c.word !== '—' && sameWord(c.word, word))
+
+export function finalAwards(players, scores) {
+  const rows = players.map((p) => ({
+    p,
+    mole: 0, crew: 0, crewRounds: 0, correct: 0, against: 0,
+    ...(scores[p.id] || {}),
+  }))
+  const avg = (r) => (r.crewRounds ? r.crew / r.crewRounds : 0)
+  const bestMole = [...rows].sort((a, b) => b.mole - a.mole || a.against - b.against)[0]
+  const bestCrew = [...rows].sort((a, b) => avg(b) - avg(a) || b.correct - a.correct)[0]
+  return { rows, bestMole, bestCrew, avg }
+}

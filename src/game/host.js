@@ -1,10 +1,12 @@
 import { EVT } from './events.js'
 import { dealRound, sameWord, isRepeat } from './rules.js'
-import { MIN_PLAYERS, REVEAL_SECONDS, CLUE_SECONDS } from '../config.js'
+import { MIN_PLAYERS, REVEAL_SECONDS, CLUE_SECONDS, DISCUSS_SECONDS, VOTE_SECONDS } from '../config.js'
 import { addAcceptance, pruneAcceptance, everyoneAccepted } from './acceptance.js'
 
 export function createHost({ getState, setState, broadcast }) {
   let turnTimer = null
+  let phaseTimer = null
+  let votes = {}
 
   function setPhase(phase, extra = {}) {
     setState({ phase, ...extra })
@@ -85,8 +87,51 @@ export function createHost({ getState, setState, broadcast }) {
     } else if (s.lap === 1) {
       startClueLap(2, clues)
     } else {
-      setPhase('discuss', { clues })
+      startDiscuss(clues)
     }
+  }
+
+    // ---- discussion + vote ----
+  function startDiscuss(clues) {
+    setPhase('discuss', { clues, turnIndex: -1, ready: [] })
+    clearTimeout(phaseTimer)
+    phaseTimer = setTimeout(startVote, DISCUSS_SECONDS * 1000 + 500)
+  }
+
+  function submitReady(id) {
+    const s = getState()
+    if (s.phase !== 'discuss') return
+    if (!s.players.some((p) => p.id === id)) return
+    if (s.ready.includes(id)) return
+    const ready = [...s.ready, id]
+    publish({ ready })
+    if (s.players.every((p) => ready.includes(p.id))) startVote()
+  }
+
+  function startVote() {
+    if (getState().phase !== 'discuss') return
+    votes = {}
+    setPhase('vote', { voted: [], votes: {}, tally: {} })
+    clearTimeout(phaseTimer)
+    phaseTimer = setTimeout(endVote, VOTE_SECONDS * 1000 + 1500)
+  }
+
+  function submitVote(id, target) {
+    const s = getState()
+    if (s.phase !== 'vote' || votes[id]) return
+    const ids = s.players.map((p) => p.id)
+    if (!ids.includes(id) || !ids.includes(target) || target === id) return
+    votes[id] = target
+    publish({ voted: Object.keys(votes) })
+    if (Object.keys(votes).length >= ids.length) endVote()
+  }
+
+  function endVote() {
+    if (getState().phase !== 'vote') return
+    clearTimeout(phaseTimer)
+    const tally = {}
+    Object.values(votes).forEach((t) => (tally[t] = (tally[t] || 0) + 1))
+    setPhase('drumroll', { votes: { ...votes }, tally })
   }
 
   // ---- rules ----
@@ -117,7 +162,9 @@ export function createHost({ getState, setState, broadcast }) {
   function handle(msg, fromId) {
     if (msg.type === EVT.ACCEPT) accept(fromId)
     if (msg.type === EVT.CLUE) submitClue(fromId, msg.word)
+    if (msg.type === EVT.READY) submitReady(fromId)
+    if (msg.type === EVT.VOTE) submitVote(fromId, msg.target)
   }
 
-  return { startRules, startRound, accept, submitClue, onPlayersChanged, handle }
+  return { startRules, startRound, accept, submitClue, submitReady, submitVote, onPlayersChanged, handle }
 }

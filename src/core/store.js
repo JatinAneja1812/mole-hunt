@@ -26,6 +26,12 @@ const state = {
   turnOrder: [],   // player ids in join (seat) order
   turnIndex: 0,
   clues: [],       // { id, lap, word }
+  voted: [],   // ids who have voted (no targets)
+  votes: {},   // voterId -> targetId, filled at drum roll
+  tally: {},   // targetId -> vote count
+  ready: [],   // ids who tapped "Ready to vote"
+  caught: false,
+  result: null,   // end-of-round summary
 }
 
 export const getState = () => state

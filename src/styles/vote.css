@@ -1,0 +1,89 @@
+.vote-list {
+    gap: 10px;
+}
+
+.vote-card {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 30px;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 18px;
+    border: 2px solid rgba(217, 200, 255, 0.25);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.vote-card:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+.vote-card:disabled {
+    cursor: default;
+    opacity: 0.55;
+}
+
+.vote-card.picked {
+    opacity: 1;
+    border-color: #ffd45e;
+    background: rgba(255, 212, 94, 0.22);
+    box-shadow: 0 0 18px rgba(255, 212, 94, 0.4);
+}
+
+.vote-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.vote-info b {
+    font-size: 19px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.vote-info small {
+    font-size: 14px;
+    color: #fff3a8;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.vote-check {
+    font-size: 22px;
+    font-weight: 900;
+    color: #ffd45e;
+    text-align: center;
+}
+
+.vote-status {
+    margin: 12px 0 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.3;
+    opacity: 1;
+}
+
+.vote-status.locked {
+    background: rgba(94, 240, 192, 0.2);
+    border: 2px solid #5ef0c0;
+    color: #c9ffe9;
+}
+
+.vote-list {
+    padding-bottom: 6px;
+}
+
+.dock {
+    padding-bottom: calc(22px + env(safe-area-inset-bottom));
+}
