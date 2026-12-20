@@ -22,6 +22,10 @@ const state = {
   roundNumber: 0,    // 1..3
   usedMoles: [],     // host only: players who have already been Mole
   usedWords: [],     // host only: words already played
+  lap: 1,
+  turnOrder: [],   // player ids in join (seat) order
+  turnIndex: 0,
+  clues: [],       // { id, lap, word }
 }
 
 export const getState = () => state

@@ -5,17 +5,17 @@ import * as lobby from '../ui/screens/lobby.js'
 import * as rules from '../ui/screens/rules.js'
 import * as playing from '../ui/screens/playing.js'
 import * as reveal from '../ui/screens/reveal.js'
+import * as clue from '../ui/screens/clue.js'
 import { scoreBadgeView } from '../ui/components/scoreBadge.js'
 
-// clue1 uses the playing screen until the real clue screen exists
-const screens = { home, connecting, lobby, rules, playing, reveal, clue1: playing }
+const screens = { home, connecting, lobby, rules, playing, reveal, clue1: clue, clue2: clue }
 
 // Phases that show the Mole/Crew score badge in the top-right corner
-const BADGE_PHASES = ['playing', 'reveal', 'clue1']
+const BADGE_PHASES = ['playing', 'reveal', 'clue1', 'clue2']
 
 export function mountRouter({ getState, subscribe, actions }) {
   const show = (state) => {
-    if (state.phase === 'reveal' && !state.round) return
+    if (['reveal', 'clue1', 'clue2'].includes(state.phase) && !state.round) return
     const screen = screens[state.phase]
     if (!screen) return
     const badge = BADGE_PHASES.includes(state.phase) ? scoreBadgeView(state) : ''

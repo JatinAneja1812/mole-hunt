@@ -13,3 +13,23 @@ export function dealRound({ players, usedMoles = [], usedWords = [], round }) {
 
   return { round, moleId: mole.id, category, word }
 }
+
+// lowercase, strip accents/punctuation/spaces, drop a simple plural "s"
+export function normalizeWord(w) {
+  let t = String(w || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]/g, '')
+  if (t.length > 3 && t.endsWith('s')) t = t.slice(0, -1)
+  return t
+}
+
+export const sameWord = (a, b) => {
+  const x = normalizeWord(a)
+  return x !== '' && x === normalizeWord(b)
+}
+
+// true if the word was already used as a real clue this round
+export const isRepeat = (word, clues) =>
+  clues.some((c) => c.word !== '—' && sameWord(c.word, word))

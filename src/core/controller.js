@@ -7,6 +7,18 @@ import { EVT } from '../game/events.js'
 let session = null
 let host = null
 
+const freshGame = () => ({
+  round: null,
+  roundNumber: 0,
+  usedMoles: [],
+  usedWords: [],
+  lap: 1,
+  turnOrder: [],
+  turnIndex: 0,
+  clues: [],
+  scores: {},
+})
+
 export function createRoom(name) {
   connect(makeCode(), name, true)
 }
@@ -19,7 +31,7 @@ export function leaveRoom() {
   session?.leave()
   session = null
   host = null
-  setState({ phase: 'home', players: [], accepted: [], error: '' })
+  setState({ phase: 'home', players: [], accepted: [], error: '', ...freshGame() })
 }
 
 export function startGame() {
@@ -31,13 +43,28 @@ export function acceptRules() {
   session?.sendToHost({ type: EVT.ACCEPT })
 }
 
+export function sendClue(word) {
+  if (host) return host.submitClue(selfId, word)
+  session?.sendToHost({ type: EVT.CLUE, word })
+}
+
 export function goRulesPage(n) {
   setState({ rulesPage: n })
 }
 
 function connect(code, name, isHost) {
-  setState({ phase: 'connecting', code, name, isHost, selfId, error: '', accepted: [], rulesPage: 0 })
-  
+  setState({
+    phase: 'connecting',
+    code,
+    name,
+    isHost,
+    selfId,
+    error: '',
+    accepted: [],
+    rulesPage: 0,
+    ...freshGame(),
+  })
+
   host = isHost
     ? createHost({ getState, setState, broadcast: (d) => session.broadcast(d) })
     : null
@@ -52,12 +79,13 @@ function connect(code, name, isHost) {
       setState({ phase: next, players: [...players] })
       host?.onPlayersChanged()
     },
-    onGame: (msg, fromId) => (host ? host.handle(msg, fromId) : applyGameEvent(msg, { setState })),
+    onGame: (msg, fromId) =>
+      host ? host.handle(msg, fromId) : applyGameEvent(msg, { setState }),
     onError: (message) => {
       session?.leave()
       session = null
       host = null
-      setState({ phase: 'home', players: [], accepted: [], error: message })
+      setState({ phase: 'home', players: [], accepted: [], error: message, ...freshGame() })
     },
   })
 }

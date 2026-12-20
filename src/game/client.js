@@ -5,7 +5,8 @@ export function applyGameEvent(msg, { setState }) {
     case EVT.ROUND:
       setState({ round: msg.round, roundNumber: msg.roundNumber })
       break
-    case EVT.PHASE: {
+    case EVT.PHASE:
+    case EVT.TURN: {
       const { type, ...patch } = msg
       setState(patch)
       break

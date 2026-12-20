@@ -4,4 +4,5 @@ export const MAX_PLAYERS = 6
 export const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt']
 export const HELLO_RETRY_MS = 2000
 export const JOIN_TIMEOUT_MS = 15000
-export const REVEAL_SECONDS = 10
+export const REVEAL_SECONDS = 15
+export const CLUE_SECONDS = 20
