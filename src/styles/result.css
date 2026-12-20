@@ -206,11 +206,18 @@
     opacity: 0.7;
 }
 
-/* ---- summary ---- */
-/* ---- round summary ---- */
+/* ---- round summary (compact by default) ---- */
+.summary,
+.summary *,
+.summary *::before,
+.summary *::after {
+    box-sizing: border-box;
+}
+
 .summary {
     padding: 0;
     align-items: stretch;
+    max-width: 100vw;
     overflow: hidden;
 }
 
@@ -218,38 +225,40 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
+    overflow-x: hidden;
     width: 100%;
-    max-width: 560px;
+    max-width: 480px;
     margin: 0 auto;
-    padding: calc(22px + env(safe-area-inset-top)) 16px 16px;
+    padding: calc(34px + env(safe-area-inset-top)) 12px 12px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 12px;
 }
 
 .sm-head {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    margin-bottom: 26px;
 }
 
 .sm-kicker {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 800;
-    letter-spacing: 2px;
+    letter-spacing: 1.5px;
     text-transform: uppercase;
     opacity: 0.7;
 }
 
 .sm-dots {
     display: flex;
-    gap: 8px;
+    gap: 6px;
 }
 
 .sm-dots i {
-    width: 28px;
-    height: 8px;
+    width: 24px;
+    height: 7px;
     border-radius: 9px;
     background: rgba(255, 255, 255, 0.18);
 }
@@ -260,8 +269,8 @@
 }
 
 .sm-word {
-    padding: 22px 16px;
-    border-radius: 24px;
+    padding: 14px 12px;
+    border-radius: 20px;
     background: linear-gradient(145deg, #5b3fd0, #2a1b7a);
     border: 2px solid rgba(255, 255, 255, 0.18);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
@@ -270,7 +279,7 @@
 
 .sm-word small {
     display: block;
-    font-size: 13px;
+    font-size: 12px;
     letter-spacing: 1px;
     text-transform: uppercase;
     opacity: 0.75;
@@ -278,20 +287,21 @@
 
 .sm-word b {
     display: block;
-    margin-top: 6px;
-    font-size: clamp(36px, 11vw, 56px);
+    margin-top: 4px;
+    font-size: clamp(28px, 9vw, 42px);
     font-weight: 900;
     color: #fff3a8;
     text-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+    overflow-wrap: anywhere;
 }
 
 .sm-outcome {
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 12px;
-    padding: 14px;
-    border-radius: 20px;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 16px;
     text-align: left;
     animation: pop 0.6s 0.15s cubic-bezier(0.2, 1.5, 0.4, 1) both;
 }
@@ -307,7 +317,7 @@
 }
 
 .sm-icon {
-    font-size: 34px;
+    font-size: 24px;
 }
 
 .sm-otext {
@@ -318,14 +328,16 @@
 }
 
 .sm-otext strong {
-    font-size: 18px;
+    font-size: 15px;
+    line-height: 1.2;
     font-weight: 900;
 }
 
 .sm-otext span {
-    font-size: 14px;
+    font-size: 12.5px;
     opacity: 0.9;
-    line-height: 1.35;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
 }
 
 .sm-otext b {
@@ -333,36 +345,42 @@
 }
 
 .sm-pts {
-    padding: 6px 12px;
+    padding: 4px 8px;
     border-radius: 999px;
     background: rgba(0, 0, 0, 0.35);
-    font-size: 13px;
+    font-size: 11px;
+    line-height: 1.2;
     font-weight: 900;
+    text-align: center;
     white-space: nowrap;
 }
 
 .sm-board {
-    border-radius: 22px;
+    border-radius: 18px;
     background: rgba(0, 0, 0, 0.28);
-    padding: 10px;
+    padding: 8px 6px;
 }
 
 .sm-bhead,
 .sm-row {
     display: grid;
-    grid-template-columns: 22px 38px minmax(0, 1fr) 46px 40px 40px;
+    grid-template-columns: 16px 28px minmax(0, 1fr) 44px 38px 38px;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
 }
 
 .sm-bhead {
-    padding: 4px 8px 8px;
-    font-size: 11px;
+    padding: 2px 6px 6px;
+    font-size: 10px;
     font-weight: 800;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.3px;
     text-transform: uppercase;
     opacity: 0.6;
     text-align: center;
+}
+
+.sm-bhead span {
+    white-space: nowrap;
 }
 
 .sm-bhead span:nth-child(3) {
@@ -375,12 +393,12 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
 }
 
 .sm-row {
-    padding: 10px 8px;
-    border-radius: 14px;
+    padding: 7px 6px;
+    border-radius: 12px;
     background: rgba(255, 255, 255, 0.07);
     animation: pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
     animation-delay: calc(0.3s + var(--i) * 0.09s);
@@ -392,10 +410,16 @@
 }
 
 .sm-rank {
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 900;
     opacity: 0.7;
     text-align: center;
+}
+
+.sm-row .avatar {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
 }
 
 .sm-name {
@@ -403,7 +427,7 @@
     flex-direction: column;
     min-width: 0;
     text-align: left;
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 800;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -411,7 +435,7 @@
 }
 
 .sm-name small {
-    font-size: 11px;
+    font-size: 10px;
     color: #ffd45e;
     font-weight: 700;
 }
@@ -422,46 +446,87 @@
 
 .sm-gain .chip {
     margin: 0;
+    padding: 1px 6px;
+    font-size: 12px;
 }
 
 .sm-num {
-    font-size: 18px;
+    font-size: 15px;
     text-align: center;
 }
 
 .sm-foot {
     flex: none;
     width: 100%;
-    max-width: 560px;
+    max-width: 480px;
     margin: 0 auto;
-    padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+    padding: 10px 12px calc(14px + env(safe-area-inset-bottom));
     background: linear-gradient(to top, #150d33 60%, transparent);
 }
 
+.sm-foot .ready-btn {
+    font-size: 15px;
+    padding: 12px 10px;
+}
+
+/* laptop / tablet: slightly larger, still compact */
 @media (min-width: 768px) {
     .sm-body {
-        gap: 20px;
-        padding-top: 32px;
+        max-width: 520px;
+        padding-top: 48px;
+        gap: 14px;
+    }
+
+    .sm-foot {
+        max-width: 520px;
+    }
+
+    .sm-word b {
+        font-size: 46px;
+    }
+
+    .sm-icon {
+        font-size: 28px;
     }
 
     .sm-otext strong {
-        font-size: 22px;
+        font-size: 17px;
     }
 
     .sm-otext span {
-        font-size: 16px;
+        font-size: 14px;
+    }
+
+    .sm-pts {
+        font-size: 12px;
+        padding: 5px 10px;
+    }
+
+    .sm-bhead,
+    .sm-row {
+        grid-template-columns: 22px 34px minmax(0, 1fr) 52px 46px 46px;
+    }
+
+    .sm-bhead {
+        font-size: 11px;
     }
 
     .sm-row {
-        grid-template-columns: 28px 46px minmax(0, 1fr) 60px 56px 56px;
+        padding: 8px 8px;
+    }
+
+    .sm-row .avatar {
+        width: 34px;
+        height: 34px;
+        font-size: 15px;
     }
 
     .sm-name {
-        font-size: 19px;
+        font-size: 16px;
     }
 
     .sm-num {
-        font-size: 22px;
+        font-size: 18px;
     }
 }
 
